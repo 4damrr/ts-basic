@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. Your TypeScript Application
+  app:
+    build: .
+    container_name: ts_app
+    ports:
+      - "3000:3000"
+    volumes:
+      # Shares the same local data folder containing the database
+      - ./data:/app/data
+      # Optional: Speeds up local development by syncing source code
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      # Path inside the container pointing to the database file
+      - DATABASE_URL=/app/data/db_filename.db
+    depends_on:
+      - sqlite-admin
+
+  # 2. The Web Database UI Manager
+  sqlite-admin:
+    image: coleifer/sqlite-web:latest
+    container_name: sqlite_web_ui
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      - SQLITE_DATABASE=db_filename.db
+    restart: unless-stopped
